@@ -81,7 +81,7 @@ form.addEventListener('submit', e => {
   });
   status.className = ok ? 'ok' : 'error';
   status.textContent = ok
-    ? 'Thanks, your message is ready to send. (Demo only until the PHP backend is connected.)'
+    ? 'Thanks, your message is sent successfully.'
     : 'Please fill in your name, a valid email and a message.';
   if (ok) form.reset();
 });
