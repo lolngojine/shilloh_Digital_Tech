@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upgrade to Premium</title>
+
+  <link rel="stylesheet" href="styless/styless.css">
+
+  <!--- styles have changed to styles folder
+  <style>
+
+  </style>
+
+  --->
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Upgrade to Premium</h1>
+      <p>Unlock every feature. Cancel anytime.</p>
+      <div class="toggle" aria-label="Billing period">
+        <button type="button" data-billing="monthly" class="active">Monthly</button>
+        <button type="button" data-billing="yearly">Yearly <span class="save">−20%</span></button>
+      </div>
+    </header>
+
+    <div class="demo-banner" id="demo-banner">
+      <strong>This is  Daniel's system</strong> It is simulated. No card, PayPal or M-Pesa account is charged.
+    </div>
+
+    <div class="layout">
+      <!-- Plans are rendered from the PLANS config below -->
+      <div class="plans" id="plans"></div>
+
+      <aside class="checkout">
+        <div id="checkout-form-wrap">
+          <h2>Subscribe</h2>
+          <div class="summary">
+            <div class="row"><span id="sum-plan">—</span><span id="sum-price">—</span></div>
+            <div class="row muted"><span>Renewal</span><span id="sum-renew">—</span></div>
+            <div class="row total"><span>Due today</span><span id="sum-total">—</span></div>
+          </div>
+
+          <form id="payment-form" novalidate>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="Dantebrave@gmail.com" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="name">Full name</label>
+              <input type="text" id="name" placeholder="Jane Mugi" autocomplete="name" required />
+            </div>
+
+            <div class="section-label">Pay with</div>
+            <div class="methods" role="tablist">
+              <button type="button" class="method" data-method="card">
+                <span class="logos"><span class="logo visa">VISA</span><span class="logo mc"><i></i><i></i></span></span>
+                Card
+              </button>
+              <button type="button" class="method" data-method="paypal">
+                <span class="logos"><span class="logo paypal"><b>Pay</b><b>Pal</b></span></span>
+                PayPal
+              </button>
+              <button type="button" class="method" data-method="mpesa">
+                <span class="logos"><span class="logo mpesa">M-PESA</span></span>
+                M-Pesa
+              </button>
+            </div>
+
+            <!-- CARD: Visa, Mastercard, Amex, plus Apple Pay / Google Pay / other methods enabled in Stripe -->
+            <div class="panel" id="panel-card">
+              <div id="payment-element"></div>
+              <!-- Demo-mode placeholder card fields. Values are never sent anywhere. -->
+              <div id="demo-card" style="display:none">
+                <div class="field">
+                  <label for="demo-number">Card number</label>
+                  <input type="text" id="demo-number" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19" autocomplete="off" />
+                </div>
+                <div class="split">
+                  <div class="field">
+                    <label for="demo-exp">Expiry</label>
+                    <input type="text" id="demo-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="demo-cvc">CVC</label>
+                    <input type="text" id="demo-cvc" inputmode="numeric" placeholder="123" maxlength="4" autocomplete="off" />
+                  </div>
+                </div>
+              </div>
+              <p class="hint">Visa, Mastercard, American Express, Apple Pay and Google Pay. Renews automatically.</p>
+            </div>
+
+            <!-- PAYPAL -->
+            <div class="panel" id="panel-paypal">
+              <p class="hint" style="margin-top:0">You'll approve the subscription in a PayPal window. Renews automatically.</p>
+              <div id="paypal-buttons"></div>
+              <button type="button" class="paypal-demo-btn" id="paypal-demo-btn"><b>Pay</b><b>Pal</b> &nbsp;Subscribe</button>
+            </div>
+
+            <!-- M-PESA -->
+            <div class="panel" id="panel-mpesa">
+              <div class="field">
+                <label for="mpesa-phone">M-Pesa phone number</label>
+                <input type="tel" id="mpesa-phone" placeholder="0712 345 678" autocomplete="tel" />
+              </div>
+              <p class="hint">You'll get a prompt on your phone to enter your M-Pesa PIN. We'll send a new prompt each time your plan is due.</p>
+              <div class="status-box" id="mpesa-waiting">
+                <div class="icon">📱</div>
+                <div id="mpesa-waiting-text">Check your phone and enter your M-Pesa PIN.</div>
+                <div class="dark-spinner"></div>
+              </div>
+            </div>
+
+            <button class="pay-btn" id="pay-btn" type="submit">
+              <span class="spinner"></span><span id="pay-label">Subscribe</span>
+            </button>
+            <div class="message" id="message" role="alert"></div>
+          </form>
+          <p class="secure">🔒 Payments are encrypted and processed securely. Cancel anytime.</p>
+        </div>
+
+        <div class="success" id="success">
+          <div class="check">✓</div>
+          <h2>You're subscribed!</h2>
+          <p id="success-text">Your premium access is now active.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIG — edit these to fit your site
+       ===================================================================== */
+    const CONFIG = {
+      // true = everything is simulated (no keys needed). Set to false when your server is running.
+      demoMode: true,
+      // Base URL of your backend (see server.example.js). "" means same site.
+      apiBase: "",
+      // Stripe publishable key (pk_test_... or pk_live_...) for card payments.
+      stripePublishableKey: "",
+      // PayPal REST app client ID (sandbox or live).
+      paypalClientId: "",
+      // Where Stripe sends the customer after a redirect-based payment (e.g. 3-D Secure).
+      returnUrl: window.location.origin + "/subscription-complete",
+    };
+
+    // usd = US cents (card + PayPal). kes = Kenyan shillings (M-Pesa).
+    // paypalPlanId = the plan IDs you create in your PayPal dashboard.
+    // Your server keeps its own copy of these prices; the browser never decides the amount.
+    const PLANS = [
+      {
+        id: "basic", name: "Basic", desc: "For individuals getting started.",
+        usd: { monthly: 900, yearly: 8640 },
+        kes: { monthly: 1200, yearly: 11520 },
+        paypalPlanId: { monthly: "P-BASIC-MONTHLY", yearly: "P-BASIC-YEARLY" },
+        features: ["Ad-free experience", "HD downloads", "Email support"],
+      },
+      {
+        id: "pro", name: "Pro", desc: "Everything you need to go further.", popular: true,
+        usd: { monthly: 1900, yearly: 18240 },
+        kes: { monthly: 2500, yearly: 24000 },
+        paypalPlanId: { monthly: "P-PRO-MONTHLY", yearly: "P-PRO-YEARLY" },
+        features: ["Everything in Pro", "Unlimited projects", "Priority support", "Early access to new features"],
+      },
+      {
+        id: "business", name: "Business", desc: "For teams and organizations.",
+        usd: { monthly: 4900, yearly: 47040 },
+        kes: { monthly: 6500, yearly: 62400 },
+        paypalPlanId: { monthly: "P-BUSINESS-MONTHLY", yearly: "P-BUSINESS-YEARLY" },
+        features: ["Everything in Business", "Up to 10 team seats", "Admin dashboard", "Dedicated account manager"],
+      },
+    ];
+
+    const METHODS = {
+      card:   { currency: "usd", autoRenew: true },
+      paypal: { currency: "usd", autoRenew: true },
+      mpesa:  { currency: "kes", autoRenew: false }, // M-Pesa is re-prompted each billing period
+    };
+
+    /* =====================================================================
+       STATE + HELPERS
+       ===================================================================== */
+    const state = { planId: "pro", billing: "monthly", method: "card" };
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const plan = () => PLANS.find((p) => p.id === state.planId);
+    const currency = () => METHODS[state.method].currency;
+    const amountFor = (p) => p[currency()][state.billing];
+    const per = () => (state.billing === "monthly" ? "/mo" : "/yr");
+    const periodWord = () => (state.billing === "monthly" ? "month" : "year");
+    const customer = () => ({ email: $("email").value.trim(), name: $("name").value.trim() });
+
+    function fmt(amount) {
+      return currency() === "usd"
+        ? "$" + (amount / 100).toFixed(amount % 100 === 0 ? 0 : 2)
+        : "KES " + amount.toLocaleString("en-KE");
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Could not load the payment provider. Check your connection."));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function api(path, body) {
+      const res = await fetch(CONFIG.apiBase + path, {
+        method: body ? "POST" : "GET",
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      return data;
+    }
+
+    /* =====================================================================
+       RENDERING
+       ===================================================================== */
+    function renderPlans() {
+      $("plans").innerHTML = PLANS.map((p) => `
+        <label class="plan ${p.id === state.planId ? "selected" : ""}">
+          ${p.popular ? '<span class="badge">Most popular</span>' : ""}
+          <input type="radio" name="plan" value="${p.id}" ${p.id === state.planId ? "checked" : ""} />
+          <div class="plan-body">
+            <div class="plan-top">
+              <h3>${p.name}</h3>
+              <div class="price">${fmt(amountFor(p))}<small>${per()}</small></div>
+            </div>
+            <p>${p.desc}</p>
+            <ul>${p.features.map((f) => `<li>${f}</li>`).join("")}</ul>
+          </div>
+        </label>`).join("");
+
+      document.querySelectorAll('input[name="plan"]').forEach((r) =>
+        r.addEventListener("change", (e) => { state.planId = e.target.value; update(); })
+      );
+    }
+
+    function renderSummary() {
+      const p = plan();
+      const amt = fmt(amountFor(p));
+      $("sum-plan").textContent = `${p.name} plan`;
+      $("sum-price").textContent = amt + per();
+      $("sum-renew").textContent = METHODS[state.method].autoRenew
+        ? `Automatic, every ${periodWord()}`
+        : `M-Pesa prompt every ${periodWord()}`;
+      $("sum-total").textContent = amt;
+
+      const btn = $("pay-btn");
+      btn.style.display = state.method === "paypal" ? "none" : "flex";
+      btn.classList.toggle("mpesa", state.method === "mpesa");
+      $("pay-label").textContent = state.method === "mpesa"
+        ? `Pay ${amt} with M-Pesa`
+        : `Subscribe · ${amt}${per()}`;
+    }
+
+    function update() {
+      renderPlans();
+      renderSummary();
+      if (stripeElements) stripeElements.update({ amount: plan().usd[state.billing] });
+    }
+
+    function selectMethod(method) {
+      state.method = method;
+      document.querySelectorAll(".method").forEach((b) =>
+        b.classList.toggle("active", b.dataset.method === method));
+      document.querySelectorAll(".panel").forEach((p) =>
+        p.classList.toggle("active", p.id === "panel-" + method));
+      showMessage("");
+      update();
+      if (method === "card") initStripe().catch((e) => showMessage(e.message, true));
+      if (method === "paypal") initPayPal().catch((e) => showMessage(e.message, true));
+    }
+
+    document.querySelectorAll(".method").forEach((b) =>
+      b.addEventListener("click", () => selectMethod(b.dataset.method)));
+
+    document.querySelectorAll(".toggle button").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".toggle button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.billing = btn.dataset.billing;
+        update();
+      }));
+
+    /* =====================================================================
+       CARD — Stripe subscriptions
+       ===================================================================== */
+    let stripe = null, stripeElements = null, stripeLoading = null;
+
+    function initStripe() {
+      if (CONFIG.demoMode) return Promise.resolve();
+      if (!stripeLoading) {
+        stripeLoading = loadScript("https://js.stripe.com/v3/").then(() => {
+          stripe = Stripe(CONFIG.stripePublishableKey);
+          stripeElements = stripe.elements({
+            mode: "subscription",
+            amount: plan().usd[state.billing],
+            currency: "usd",
+            appearance: { theme: "stripe", variables: { colorPrimary: "#4f46e5", borderRadius: "8px" } },
+          });
+          stripeElements.create("payment", { layout: "tabs" }).mount("#payment-element");
+        });
+      }
+      return stripeLoading;
+    }
+
+    async function payWithCard() {
+      setLoading(true);
+      try {
+        if (CONFIG.demoMode) {
+          if (!validateDemoCard()) return;
+          await sleep(1400);
+          return showSuccess();
+        }
+        await initStripe();
+
+        const { error: submitError } = await stripeElements.submit();
+        if (submitError) return showMessage(submitError.message, true);
+
+        // Server creates the customer + subscription and returns the first invoice's client secret
+        const { clientSecret } = await api("/api/stripe/create-subscription", {
+          planId: state.planId, billing: state.billing, ...customer(),
+        });
+
+        const { error } = await stripe.confirmPayment({
+          elements: stripeElements,
+          clientSecret,
+          confirmParams: {
+            return_url: CONFIG.returnUrl,
+            payment_method_data: { billing_details: customer() },
+          },
+          redirect: "if_required",
+        });
+        if (error) return showMessage(error.message, true);
+        showSuccess();
+      } catch (err) {
+        showMessage(err.message, true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /* =====================================================================
+       PAYPAL — PayPal subscriptions
+       ===================================================================== */
+    let paypalLoading = null;
+
+    function initPayPal() {
+      if (paypalLoading) return paypalLoading;
+
+      if (CONFIG.demoMode) {
+        $("paypal-demo-btn").style.display = "block";
+        $("paypal-demo-btn").addEventListener("click", async () => {
+          showMessage("");
+          if (!validateBasics()) return;
+          setLoading(true);
+          await sleep(1500);
+          setLoading(false);
+          showSuccess();
+        });
+        return (paypalLoading = Promise.resolve());
+      }
+
+      const src = "https://www.paypal.com/sdk/js?client-id=" +
+        encodeURIComponent(CONFIG.paypalClientId) + "&vault=true&intent=subscription";
+
+      paypalLoading = loadScript(src).then(() =>
+        paypal.Buttons({
+          style: { layout: "vertical", color: "gold", shape: "rect", label: "subscribe" },
+          onClick: (data, actions) => {
+            showMessage("");
+            return validateBasics() ? actions.resolve() : actions.reject();
+          },
+          // Reads the plan at click time, so changing plan/billing needs no re-render
+          createSubscription: (data, actions) =>
+            actions.subscription.create({
+              plan_id: plan().paypalPlanId[state.billing],
+              subscriber: { email_address: customer().email },
+            }),
+          onApprove: async (data) => {
+            setLoading(true);
+            try {
+              // Server verifies the subscription with PayPal before granting access
+              await api("/api/paypal/activate", {
+                subscriptionID: data.subscriptionID,
+                planId: state.planId, billing: state.billing, ...customer(),
+              });
+              showSuccess();
+            } catch (err) {
+              showMessage(err.message, true);
+            } finally {
+              setLoading(false);
+            }
+          },
+          onCancel: () => showMessage("PayPal was closed before the subscription was approved.", true),
+          onError: () => showMessage("PayPal couldn't complete the subscription. Please try again.", true),
+        }).render("#paypal-buttons")
+      );
+      return paypalLoading;
+    }
+
+    /* =====================================================================
+       M-PESA — STK Push (Safaricom Daraja)
+       ===================================================================== */
+    function normalizePhone(value) {
+      let d = value.replace(/\D/g, "");
+      if (d.startsWith("0")) d = "254" + d.slice(1);
+      else if (/^[17]/.test(d)) d = "254" + d;
+      return /^254[17]\d{8}$/.test(d) ? d : null;
+    }
+
+    async function payWithMpesa() {
+      const phone = normalizePhone($("mpesa-phone").value);
+      $("mpesa-phone").classList.toggle("invalid", !phone);
+      if (!phone) return showMessage("Enter a valid Safaricom number, e.g. 0712 345 678.", true);
+
+      setLoading(true);
+      try {
+        let result;
+        if (CONFIG.demoMode) {
+          showMpesaWaiting(phone);
+          await sleep(4000);
+          result = { status: "success" };
+        } else {
+          const { checkoutRequestId } = await api("/api/mpesa/stk-push", {
+            planId: state.planId, billing: state.billing, phone, ...customer(),
+          });
+          showMpesaWaiting(phone);
+          result = await pollMpesa(checkoutRequestId);
+        }
+
+        hideMpesaWaiting();
+        if (result.status === "success") return showSuccess();
+        showMessage(result.message || "The M-Pesa payment was not completed.", true);
+      } catch (err) {
+        hideMpesaWaiting();
+        showMessage(err.message, true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function pollMpesa(id) {
+      const deadline = Date.now() + 120000; // 2 minutes
+      while (Date.now() < deadline) {
+        await sleep(3000);
+        const r = await api("/api/mpesa/status/" + encodeURIComponent(id));
+        if (r.status !== "pending") return r;
+      }
+      return { status: "failed", message: "The M-Pesa request timed out. Please try again." };
+    }
+
+    function showMpesaWaiting(phone) {
+      $("mpesa-waiting-text").textContent =
+        `We sent a prompt to +${phone}. Enter your M-Pesa PIN to pay ${fmt(amountFor(plan()))}.`;
+      $("mpesa-waiting").style.display = "block";
+    }
+    function hideMpesaWaiting() { $("mpesa-waiting").style.display = "none"; }
+
+    /* =====================================================================
+       SUBMIT + SHARED UI
+       ===================================================================== */
+    $("payment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      showMessage("");
+      if (!validateBasics()) return;
+      if (state.method === "card") payWithCard();
+      else if (state.method === "mpesa") payWithMpesa();
+      // PayPal is handled by its own button
+    });
+
+    function validateBasics() {
+      const { email, name } = customer();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      $("email").classList.toggle("invalid", !emailOk);
+      $("name").classList.toggle("invalid", !name);
+      if (!emailOk) { showMessage("Please enter a valid email address.", true); return false; }
+      if (!name) { showMessage("Please enter your name.", true); return false; }
+      return true;
+    }
+
+    function setLoading(on) {
+      $("pay-btn").disabled = on;
+      $("pay-btn").classList.toggle("loading", on);
+      $("paypal-demo-btn").disabled = on;
+      document.querySelectorAll(".method, .toggle button, input[name='plan']")
+        .forEach((el) => (el.disabled = on));
+    }
+
+    function showMessage(text, isError) {
+      $("message").textContent = text;
+      $("message").className = "message" + (isError ? " error" : "");
+    }
+
+    function showSuccess() {
+      const next = new Date();
+      if (state.billing === "monthly") next.setMonth(next.getMonth() + 1);
+      else next.setFullYear(next.getFullYear() + 1);
+      const date = next.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+      const p = plan();
+
+      $("checkout-form-wrap").style.display = "none";
+      $("success").style.display = "block";
+      $("success-text").textContent = METHODS[state.method].autoRenew
+        ? `Your ${p.name} subscription is active and renews automatically on ${date}. Confirmation was sent to ${customer().email}.`
+        : `Your ${p.name} plan is active until ${date}. We'll send an M-Pesa prompt to your phone when it's time to renew.`;
+    }
+
+    // ---- Demo-mode card helpers (visual only; nothing is transmitted) ----
+    function setupDemoCard() {
+      $("demo-card").style.display = "block";
+      $("demo-number").addEventListener("input", (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 16);
+        e.target.value = d.replace(/(.{4})/g, "$1 ").trim();
+      });
+      $("demo-exp").addEventListener("input", (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 4);
+        e.target.value = d.length > 2 ? d.slice(0, 2) + " / " + d.slice(2) : d;
+      });
+      $("demo-cvc").addEventListener("input", (e) => {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+      });
+    }
+
+    function luhn(num) {
+      let sum = 0, alt = false;
+      for (let i = num.length - 1; i >= 0; i--) {
+        let n = +num[i];
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n; alt = !alt;
+      }
+      return sum % 10 === 0;
+    }
+
+    function validateDemoCard() {
+      const num = $("demo-number").value.replace(/\s/g, "");
+      const [mm, yy] = $("demo-exp").value.split("/").map((s) => parseInt(s, 10));
+      const expOk = mm >= 1 && mm <= 12 && yy >= 0 && new Date(2000 + yy, mm) > new Date();
+      const checks = [
+        ["demo-number", num.length >= 13 && luhn(num), "Card number is invalid. Try 4242 4242 4242 4242."],
+        ["demo-exp", expOk, "Expiry date is invalid or in the past."],
+        ["demo-cvc", $("demo-cvc").value.length >= 3, "CVC is invalid."],
+      ];
+      checks.forEach(([id]) => $(id).classList.remove("invalid"));
+      for (const [id, ok, msg] of checks) {
+        if (!ok) { $(id).classList.add("invalid"); showMessage(msg, true); return false; }
+      }
+      return true;
+    }
+
+    /* =====================================================================
+       START
+       ===================================================================== */
+    if (CONFIG.demoMode) {
+      $("demo-banner").style.display = "block";
+      setupDemoCard();
+    }
+    selectMethod("card");
+  </script>
+</body>
+</html>
