@@ -1,0 +1,850 @@
+/* ==========================================================
+   SHILLOH DIGITAL TECH - SIGNED-IN FRAME (admin, team and student pages)
+   Top bar, side menu, welcome banner and tiles.
+   Colors come from style.css. Loaded after style.css and app.css.
+   ========================================================== */
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+
+/* ---------- Top bar ---------- */
+
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: stretch;
+  height: 56px;
+  color: var(--white);
+  background: var(--brand);
+  transition: background-color 0.3s;
+}
+
+/* See-through further down the page, dark enough to keep the white text readable */
+.scrolled .app-bar:not(:hover, :focus-within) {
+  background: rgba(11, 46, 43, 0.7);
+  backdrop-filter: blur(10px);
+}
+
+.app-bar .brand {
+  padding: 0 1rem;
+  font-size: 1rem;
+  color: var(--white);
+}
+
+.app-bar .mark {
+  width: 28px;
+  height: 28px;
+}
+
+.app-bar :focus-visible {
+  outline-color: var(--white);
+  outline-offset: -3px;
+}
+
+.side-btn,
+.app-user button {
+  font: inherit;
+  font-size: 0.95rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.side-btn {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0 1.1rem;
+}
+
+.side-btn:hover,
+.app-user :is(a, button):hover {
+  background: var(--brand-soft);
+}
+
+/* Three lines: top border, middle background, bottom border */
+.bars {
+  width: 18px;
+  height: 12px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+}
+
+.app-user {
+  display: flex;
+  align-items: stretch;
+  margin-left: auto;
+  font-size: 0.95rem;
+}
+
+.app-user a {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0 1rem;
+  text-decoration: none;
+}
+
+/* First letters of the person's name */
+.initials {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+/* A photo in the same circle, when the person has one */
+img.initials {
+  flex: none;
+  object-fit: cover;
+  background: var(--brand-line);
+}
+.initials { flex: none; }
+.avatar-md {
+  width: 48px;
+  height: 48px;
+  font-size: 1rem;
+}
+.avatar-lg {
+  width: 96px;
+  height: 96px;
+  font-size: 1.6rem;
+}
+
+/* Name with its photo, in tables and headings */
+.person {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+.with-avatar {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.photo-form {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-bottom: 0.6rem;
+}
+.photo-form.compact {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0;
+}
+.photo-form.compact input[type="file"] {
+  max-width: 14rem;
+  font-size: 0.85rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-user button {
+  padding: 0 1.1rem;
+  white-space: nowrap;
+  border-left: 1px solid var(--brand-line);
+}
+
+
+/* ---------- Side menu ---------- */
+
+.app.side-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.side-closed .side {
+  display: none;
+}
+
+.side {
+  background: var(--white);
+  border-right: 1px solid var(--line);
+}
+
+.side nav {
+  position: sticky;
+  top: 56px;
+  max-height: calc(100vh - 56px);
+  padding: 1rem 0;
+  overflow-y: auto;
+}
+
+.side nav a {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-left: 4px solid transparent;
+}
+
+.side nav a:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.side nav a:focus-visible {
+  outline-offset: -2px;
+}
+
+.side nav a[aria-current] {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--primary-soft);
+  border-left-color: var(--primary);
+}
+
+.side nav a[aria-current] .icon {
+  color: var(--primary);
+}
+
+.count {
+  min-width: 1.5rem;
+  margin-left: auto;
+  padding: 0 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--white);
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+
+/* ---------- Page content ---------- */
+
+.app-main {
+  width: 100%;
+  max-width: 1344px;
+  padding: 2rem 2rem 4rem;
+}
+
+.app-main h1 {
+  font-size: 2rem;
+}
+
+.app-main h2 {
+  margin-bottom: 0.8rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.app-main .page-head :is(h1, h2) {
+  margin-bottom: 0;
+}
+
+.app-main .form-card {
+  padding: 1.5rem;
+  border: 0;
+}
+
+/* The role menu gets its own line above the other buttons */
+td.actions .role-form {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Dark banner at the top of the first page */
+.welcome {
+  margin: -2rem -2rem 2rem;
+  padding: 2.5rem 2rem;
+  color: var(--white);
+  background: var(--brand-soft);
+}
+
+.app-main .welcome h1 {
+  font-size: 2.25rem;
+  font-weight: 300;
+  color: var(--white);
+}
+
+.welcome p {
+  color: var(--on-brand);
+}
+
+.welcome :focus-visible {
+  outline-color: var(--white);
+}
+
+.welcome .btn-outline {
+  color: var(--white);
+  background: transparent;
+  border-color: var(--white);
+}
+
+.welcome .btn-outline:hover {
+  color: var(--brand);
+  background: var(--white);
+}
+
+/* The next class or appointment, above everything else */
+.next-up {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--white);
+  border-left: 4px solid var(--primary);
+}
+
+.next-up h2,
+.next-up p {
+  margin: 0;
+}
+
+.next-up > div {
+  flex: 1 1 180px;
+}
+
+.next-up p {
+  color: var(--muted);
+}
+
+/* Day and month, like a page of a wall calendar */
+.date-block {
+  min-width: 4rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--muted);
+}
+
+.date-block strong {
+  display: block;
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.app-main .courses {
+  margin-bottom: 2rem;
+}
+
+/* No summary on these cards, so the facts sit right under the title */
+.app-main .course-facts {
+  margin: 0 0 auto;
+}
+
+.app-main .courses > li {
+  border-color: transparent;
+}
+
+.app-main .courses > li:has(h3 a):hover {
+  background: var(--white);
+  border-color: var(--line-strong);
+}
+
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 860px) {
+
+  .app {
+    display: block;
+  }
+
+  /* The side menu opens above the page content */
+  .side {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .side nav {
+    position: static;
+    max-height: none;
+    padding: 0.5rem 0;
+  }
+
+  .app-bar .brand {
+    padding: 0 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+
+  .app-bar .mark,
+  .app-user a > span:last-child {
+    display: none;
+  }
+
+  .app-user a {
+    padding: 0 0.6rem;
+  }
+
+  .app-main {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .welcome {
+    margin: -1.25rem -1rem 1.25rem;
+    padding: 1.75rem 1rem;
+  }
+
+  .app-main .welcome h1 {
+    font-size: 1.85rem;
+  }
+
+  .next-up {
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .app-main .form-card {
+    padding: 1.2rem 1rem;
+  }
+}
+
+
+/* ==========================================================
+   SELF-PACED COURSES: course page, lessons and the course builder
+   ========================================================== */
+
+/* A ring that fills with the share of the course done. --p is set on the element, 0 to 100. */
+.ring {
+  --size: 7.5rem;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--line) 0);
+  border-radius: 50%;
+}
+
+.ring span {
+  display: grid;
+  place-items: center;
+  width: calc(var(--size) - 1rem);
+  height: calc(var(--size) - 1rem);
+  font-size: 1.6rem;
+  font-weight: 600;
+  background: var(--white);
+  border-radius: 50%;
+}
+
+.ring-small {
+  --size: 4rem;
+}
+
+.ring-small span {
+  width: calc(var(--size) - 0.6rem);
+  height: calc(var(--size) - 0.6rem);
+  font-size: 0.95rem;
+}
+
+.course-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding: 1.75rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.course-hero > div:first-child {
+  flex: 1 1 26rem;
+}
+
+.course-hero h1 {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.course-hero .btn {
+  margin-top: 0.5rem;
+}
+
+.hero-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.hero-progress p {
+  margin: 0;
+}
+
+.hero-progress small {
+  display: block;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.stats li {
+  flex: 1 1 10rem;
+  padding: 1rem 1.25rem;
+  color: var(--muted);
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.stats strong {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.module h2 {
+  margin-top: 0.2rem;
+}
+
+.module details {
+  margin-bottom: 1rem;
+}
+
+/* The lessons of a module, each with a tick once done */
+.lesson-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-list li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson-list li:last-child {
+  border-bottom: 0;
+}
+
+.lesson-list small {
+  display: block;
+}
+
+.lesson-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.1rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--white);
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.lesson-mark.done {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+/* One lesson: the outline on the left, the lesson on the right */
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lesson-side {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 6rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.side-course {
+  display: block;
+  font-weight: 600;
+}
+
+.lesson-side .progress {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.lesson-side h2 {
+  margin: 1.1rem 0 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.lesson-list.small li {
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  font-size: 0.92rem;
+  border: 0;
+}
+
+.lesson-list.small .lesson-mark {
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.7rem;
+}
+
+.lesson-list.small a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lesson-list.small a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.lesson-list.small a[aria-current] {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.lesson-main {
+  min-width: 0;
+  padding: 1.75rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.lesson-main h1 {
+  margin: 0.25rem 0 0.4rem;
+}
+
+.lesson-text {
+  max-width: 46rem;
+  margin: 1.5rem 0;
+  line-height: 1.65;
+}
+
+.lesson-text pre,
+.example {
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--on-brand);
+  background: var(--brand);
+}
+
+.example {
+  margin: 0 0 1rem;
+}
+
+.lesson-text code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.lesson-text :not(pre) > code {
+  padding: 0.05rem 0.3rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 1.25rem 0;
+  background: #000;
+}
+
+.video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-file,
+.lesson-image {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  margin: 1.25rem 0;
+  background: #000;
+}
+
+.lesson-image {
+  width: auto;
+  max-width: 100%;
+  background: none;
+}
+
+.doc-frame {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  margin: 1.25rem 0;
+  border: 1px solid var(--line);
+}
+
+.launch {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+}
+
+.launch p {
+  margin-top: 0;
+}
+
+.lesson-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Quizzes */
+.quiz fieldset {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+}
+
+.quiz legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+
+.quiz .check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.45rem 0;
+}
+
+.quiz fieldset.is-right {
+  border-color: var(--success);
+  border-left-width: 4px;
+}
+
+.quiz fieldset.is-wrong {
+  border-color: var(--error);
+  border-left-width: 4px;
+}
+
+.quiz-mark {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
+
+.is-right .quiz-mark {
+  color: var(--success);
+}
+
+.is-wrong .quiz-mark {
+  color: var(--error);
+}
+
+/* The dashboard's "Continue learning" bar */
+.next-up.resume > div {
+  flex: 1 1 16rem;
+}
+
+@media (max-width: 900px) {
+  .lesson-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-side {
+    position: static;
+    order: 2;
+    max-height: none;
+  }
+
+  .lesson-main,
+  .course-hero {
+    padding: 1.25rem;
+  }
+}
+
+
+/* ==========================================================
+   ONLINE CLASSROOM
+   ========================================================== */
+
+.room-frame {
+  height: min(75vh, 720px);
+  min-height: 420px;
+  margin-bottom: 1.5rem;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.room-frame p {
+  padding: 1.5rem;
+}
+
+.room-frame .link {
+  color: var(--white);
+}
+
+.room-join,
+.room-wait {
+  border-left: 4px solid var(--primary);
+}
+
+.room-join .btn {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.rooms li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rooms li small {
+  display: block;
+}

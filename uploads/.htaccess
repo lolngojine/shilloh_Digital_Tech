@@ -1,0 +1,2 @@
+# Photos are served by photo.php, which checks who is asking.
+Require all denied

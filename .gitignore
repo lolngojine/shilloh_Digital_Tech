@@ -1,0 +1,4 @@
+config.php
+uploads/photos/*
+uploads/lessons/*
+uploads/room-secret.txt
